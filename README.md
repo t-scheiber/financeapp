@@ -91,7 +91,7 @@ The repository has no test suite.
 | `DATABASE_URL` | SQLite file, default `file:./data/finance.db` |
 | `DEMO_DATABASE_URL` | SQLite file for the demo account, default `file:./data/demo.db`. Not in `env.example` |
 | `ENCRYPTION_KEY` | Key for the stored API keys. The code falls back to a hardcoded default, so always set it |
-| `CRON_SECRET` | Bearer token for `/api/cron/*`. If unset, the cron routes accept any request |
+| `CRON_SECRET` | Bearer token for `/api/cron/*`. If unset, the cron routes refuse every request outside development |
 | `ALPHA_VANTAGE_API_KEY`, `NEWS_API_KEY`, `HUGGINGFACE_API_KEY` | Shared API keys for the cron refresh |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Outgoing mail for alerts |
 

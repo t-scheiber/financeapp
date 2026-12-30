@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@/lib/generated/prisma";
+import { isAuthorizedCronRequest } from "@/lib/cron-auth";
 import { prisma } from "@/lib/db";
 import { FinancialAPI } from "@/lib/services/financial-api";
 import { NewsAPI } from "@/lib/services/news-api";
@@ -28,17 +29,6 @@ const ARTICLE_DELAY_MS = Math.max(
   0,
   Number.parseInt(process.env.CRON_NEWS_DELAY_MS ?? "100", 10) || 100,
 );
-
-function verifyCronSecret(request: NextRequest): boolean {
-  const authHeader = request.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
-
-  if (!cronSecret) {
-    return true;
-  }
-
-  return authHeader === `Bearer ${cronSecret}`;
-}
 
 async function wait(ms: number) {
   if (ms <= 0) return;
@@ -351,7 +341,7 @@ async function processJobBatch(job: RefreshJobRecord) {
 }
 
 export async function GET(request: NextRequest) {
-  if (!verifyCronSecret(request)) {
+  if (!isAuthorizedCronRequest(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { isAuthorizedCronRequest } from "@/lib/cron-auth";
 import { prisma } from "@/lib/db";
 import { FinancialAPI } from "@/lib/services/financial-api";
 import { NewsAPI } from "@/lib/services/news-api";
@@ -7,20 +8,8 @@ import { SentimentAPI } from "@/lib/services/sentiment-api";
 import { getUserApiKey } from "@/lib/services/user-api-keys";
 import { isEtfCompany } from "@/lib/utils/company";
 
-// Verify the request is from a cron job
-function verifyCronSecret(request: NextRequest): boolean {
-  const authHeader = request.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
-
-  if (!cronSecret) {
-    return true; // Allow in development
-  }
-
-  return authHeader === `Bearer ${cronSecret}`;
-}
-
 export async function GET(request: NextRequest) {
-  if (!verifyCronSecret(request)) {
+  if (!isAuthorizedCronRequest(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
