@@ -92,7 +92,8 @@ export async function POST(request: NextRequest) {
 
     const articles = await newsAPI.getCompanyNews(
       company.name,
-      body.limit ?? 10,
+      // Each article costs a sentiment lookup, so one refresh stays small.
+      Math.min(Math.max(Math.trunc(Number(body.limit)) || 10, 1), 20),
     );
 
     for (const article of articles) {
